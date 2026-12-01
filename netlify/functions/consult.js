@@ -109,7 +109,7 @@ export default async (req) => {
     await notifyStudio({
       title: 'New brow check',
       body: `${interest} · photo sent, reply on ${CHAT_APPS[chatApp]}${body.ref && /^[a-z]{1,30}-[0-9a-f]{5}$/.test(String(body.ref)) ? ' · referred by a client' : ''}`,
-      url: '/?screen=bookings', tag: consult.ref,
+      url: `/?screen=bookings&sec=checks&ref=${encodeURIComponent(consult.ref)}`, tag: consult.ref,
     })
 
     // ── Emails (never block the request) ───────────────────────────────────

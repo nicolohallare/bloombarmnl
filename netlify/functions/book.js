@@ -149,7 +149,7 @@ export default async (req) => {
     await notifyStudio({
       title: 'New booking request',
       body: `${booking.service_name} · ${prettyDate(booking.booking_date)}, ${prettyTime(booking.start_time)}`,
-      url: '/?screen=bookings', tag: booking.ref,
+      url: `/?screen=bookings&sec=requests&ref=${encodeURIComponent(booking.ref)}`, tag: booking.ref,
     })
 
     // ── Emails (never block the booking) ───────────────────────────────────

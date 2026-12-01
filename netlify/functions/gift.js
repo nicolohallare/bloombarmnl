@@ -76,7 +76,7 @@ export default async (req) => {
     await notifyStudio({
       title: 'New gift certificate request',
       body: `${gift.label} · ${peso(gift.amount)} · reply on ${CHAT_APPS[chatApp]}`,
-      url: '/?screen=bookings', tag: saved.ref,
+      url: `/?screen=bookings&sec=gifts&ref=${encodeURIComponent(saved.ref)}`, tag: saved.ref,
     })
 
     const { owner, studio } = env()
