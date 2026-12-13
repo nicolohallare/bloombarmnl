@@ -61,11 +61,13 @@
   "address": {"@type":"PostalAddress","streetAddress":"Valle Verde","addressLocality":"Pasig City","addressRegion":"Metro Manila","addressCountry":"PH"},
   "openingHoursSpecification": [{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"18:00"}],
   "sameAs": ["https://www.instagram.com/bloombarmnl/","https://www.facebook.com/profile.php?id=100084843514331"],
-  "hasOfferCatalog": {"@type":"OfferCatalog","name":"Brow Services","itemListElement":[
+  "hasOfferCatalog": {"@type":"OfferCatalog","name":"Brow & Lip Services","itemListElement":[
     {"@type":"Offer","price":"10000","priceCurrency":"PHP","description":"Includes the second session 6 to 10 weeks later","itemOffered":{"@type":"Service","name":"Microblading"}},
     {"@type":"Offer","price":"10000","priceCurrency":"PHP","description":"Includes the second session 6 to 10 weeks later","itemOffered":{"@type":"Service","name":"Combination Brows"}},
     {"@type":"Offer","price":"10000","priceCurrency":"PHP","description":"Includes the second session 6 to 10 weeks later","itemOffered":{"@type":"Service","name":"Powder Brows"}},
-    {"@type":"Offer","price":"5000","priceCurrency":"PHP","itemOffered":{"@type":"Service","name":"Annual Retouch"}}
+    {"@type":"Offer","price":"5000","priceCurrency":"PHP","itemOffered":{"@type":"Service","name":"Annual Retouch"}},
+    {"@type":"Offer","price":"5000","priceCurrency":"PHP","description":"Per session","itemOffered":{"@type":"Service","name":"Lip Blush"}},
+    {"@type":"Offer","price":"5000","priceCurrency":"PHP","description":"Per session, for dark lips","itemOffered":{"@type":"Service","name":"Lip Neutralization"}}
   ]},
   "potentialAction": {
     "@type": "ReserveAction",
@@ -188,7 +190,23 @@
       <div class="text-xs text-mute leading-relaxed">
         <span class="whitespace-nowrap">Annual retouch ₱5,000</span> <span class="text-bronze px-1">·</span> <span>Additional ₱3,500 for those with existing permanent makeup</span> <span class="text-bronze px-1">·</span> <span class="whitespace-nowrap">Brow check free</span>
       </div>
-      <a href="/gift" class="inline-block mt-4 text-xs tracking-widest-2 uppercase text-ink hover:text-bronze border-b border-stone pb-0.5">Gift certificates</a>
+      <div class="mt-6 pt-5 border-t border-stone/70 grid grid-cols-2 gap-6 text-left text-xs text-mute leading-relaxed">
+        <div>
+          <div class="text-[10px] tracking-widest-2 uppercase text-bronze mb-2">Late touch-ups</div>
+          <p class="mb-2">Missed your second session? For brows done by Bloom Bar.</p>
+          <div class="flex justify-between gap-2"><span>After 10 weeks</span><span class="text-ink whitespace-nowrap">₱5,000</span></div>
+          <div class="flex justify-between gap-2"><span>After 6 months</span><span class="text-ink whitespace-nowrap">₱7,500</span></div>
+          <div class="flex justify-between gap-2"><span>After 12 months</span><span class="text-ink whitespace-nowrap">₱10,000</span></div>
+        </div>
+        <div>
+          <div class="text-[10px] tracking-widest-2 uppercase text-bronze mb-2">Lips</div>
+          <div class="flex justify-between gap-2"><span>Lip Blush</span><span class="text-ink whitespace-nowrap">₱5,000</span></div>
+          <p class="mb-2">per session</p>
+          <div class="flex justify-between gap-2"><span>Lip Neutralization</span><span class="text-ink whitespace-nowrap">₱5,000</span></div>
+          <p>per session, for dark lips</p>
+        </div>
+      </div>
+      <a href="/gift" class="inline-block mt-5 text-xs tracking-widest-2 uppercase text-ink hover:text-bronze border-b border-stone pb-0.5">Gift certificates</a>
     </div>
 
     <div class="grid gap-4 md:grid-cols-3 mb-8">
@@ -450,7 +468,7 @@
       </div>
       <div>
         <h3 class="font-display text-xl md:text-2xl font-light text-bronze mb-2">What if I miss my second session?</h3>
-        <p class="text-ink/85 leading-relaxed">The second session is valid 6–10 weeks after your first. If you miss the window, late touch-up rates apply: ₱5,000 after 10 weeks, ₱7,500 after 6 months, or full price after 12 months.</p>
+        <p class="text-ink/85 leading-relaxed">Please note that brow appointment cancellations or reschedules require at least 24 hours' notice, with a maximum of two reschedules permitted per client, after which all deposits and payments become non-refundable and an additional fee will apply for any missed touch-ups.</p>
       </div>
       <div>
         <h3 class="font-display text-xl md:text-2xl font-light text-bronze mb-2">How do I prepare?</h3>
