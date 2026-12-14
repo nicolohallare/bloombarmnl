@@ -175,7 +175,30 @@
     <h1 class="font-display text-3xl font-light mb-3">Request <em class="italic">received.</em></h1>
     <p id="doneNext" class="text-mute text-sm mb-7 leading-relaxed"></p>
     <div id="doneRef" class="bg-sand rounded-2xl px-5 py-4 mb-7 text-[10px] tracking-widest-2 uppercase text-mute"></div>
+    <div id="payBox" class="hidden mb-6 text-left border border-ink rounded-3xl px-6 py-6">
+      <div class="text-[10px] tracking-widest-2 uppercase text-mute mb-2">Want it sorted now?</div>
+      <h2 class="font-display text-2xl font-light mb-2">Pay <em class="italic">online</em></h2>
+      <p class="text-sm text-mute leading-relaxed mb-4">GCash, Maya, any bank app through QR Ph, or card. You choose on the secure TechPay page. A small payment fee is added there (about 1.75% for QR Ph, 3% for cards).</p>
+      <div class="flex flex-wrap gap-2 mb-5 text-[11px] tracking-wide">
+        <span class="border border-stone rounded-full px-3 py-1">GCash</span>
+        <span class="border border-stone rounded-full px-3 py-1">Maya</span>
+        <span class="border border-stone rounded-full px-3 py-1">QR Ph · bank apps</span>
+        <span class="border border-stone rounded-full px-3 py-1">Visa · Mastercard</span>
+      </div>
+      <button type="button" id="payBtn" class="btn-dark">Pay now</button>
+      <p id="payError" class="text-sm text-center mt-3 hidden" style="color:#9b3a3a;"></p>
+      <p class="text-center text-mute text-xs mt-3">Or skip this, and Izza will send you GCash and bank details.</p>
+    </div>
     <a id="doneChat" class="btn-dark mb-6"></a>
+    <a href="/" class="btn-quiet">&larr; Back to bloombarmnl.com</a>
+  </section>
+
+  <section id="payBack" class="hidden text-center">
+    <div id="payIcon" class="w-16 h-16 rounded-full border border-bronze/50 flex items-center justify-center mx-auto mb-6 text-bronze text-2xl"><span class="spin inline-block">&#9696;</span></div>
+    <h1 id="payTitle" class="font-display text-3xl font-light mb-3">Confirming your <em class="italic">payment…</em></h1>
+    <p id="payText" class="text-mute text-sm mb-7 leading-relaxed">This usually takes a few seconds. Please keep this page open.</p>
+    <div id="payRef" class="bg-sand rounded-2xl px-5 py-4 mb-7 text-[10px] tracking-widest-2 uppercase text-mute"></div>
+    <button type="button" id="payRetry" class="btn-dark mb-6 hidden">Try paying again</button>
     <a href="/" class="btn-quiet">&larr; Back to bloombarmnl.com</a>
   </section>
 </main>
@@ -198,6 +221,70 @@ let gift = new URLSearchParams(location.search).get('gift') === 'retouch' ? 'ret
 const showGift = () => $$('[data-gift]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.gift === gift)))
 $$('[data-gift]').forEach(b => b.addEventListener('click', () => { gift = b.dataset.gift; showGift() }))
 showGift()
+
+// ── Online payment (TechPay). Only offered when the studio has switched it on;
+// /gift?paytest=1 shows it while it is being tested.
+const params  = new URLSearchParams(location.search)
+const TEST    = params.get('paytest') === '1' || sessionStorage_get('bbPayTest') === '1'
+function sessionStorage_get(k) { try { return sessionStorage.getItem(k) } catch { return null } }
+if (params.get('paytest') === '1') { try { sessionStorage.setItem('bbPayTest', '1') } catch {} }
+let lastRef = null, onlineCache = null
+async function payOnline() {
+  if (onlineCache !== null) return onlineCache
+  try { const r = await fetch(`/api/techpay?action=config${TEST ? '&test=1' : ''}`); onlineCache = Boolean((await r.json()).online) }
+  catch { onlineCache = false }
+  return onlineCache
+}
+async function startPay(ref, btn, errEl) {
+  errEl.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Opening secure payment…'
+  try {
+    const r = await fetch('/api/techpay?action=start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref, test: TEST }) })
+    const d = await r.json()
+    if (!r.ok || !d.pay_url) throw new Error(d.error || 'The payment page would not open. Please try again.')
+    track('begin_checkout', { currency: 'PHP', value: gift === 'retouch' ? 5000 : 10000, payment_type: 'techpay' })
+    location.href = d.pay_url
+  } catch (e) {
+    errEl.textContent = e.message; errEl.classList.remove('hidden'); btn.disabled = false; btn.textContent = 'Pay now'
+  }
+}
+$('#payBtn').addEventListener('click', () => startPay(lastRef, $('#payBtn'), $('#payError')))
+
+// Back from TechPay
+const backRef = params.get('paid') || params.get('payfail')
+if (backRef && /^GR-[A-Z0-9]{5}$/.test(backRef)) {
+  $('#formStep').classList.add('hidden'); $('#payBack').classList.remove('hidden')
+  $('#payRef').textContent = `Reference ${backRef}`
+  const done = (ok) => {
+    $('#payIcon').innerHTML = ok ? '&#10003;' : '!'
+    if (ok) {
+      $('#payTitle').innerHTML = 'Payment <em class="italic">received.</em>'
+      $('#payText').textContent = "Thank you! Izza will send you the gift certificate on Viber or WhatsApp."
+      track('purchase', { currency: 'PHP', transaction_id: backRef, payment_type: 'techpay' })
+    }
+  }
+  const failed = () => {
+    $('#payIcon').innerHTML = '!'
+    $('#payTitle').innerHTML = 'Payment <em class="italic">not completed.</em>'
+    $('#payText').textContent = "Nothing was charged. You can try again, or Izza will message you with GCash and bank details."
+    payOnline().then(on => { if (on) $('#payRetry').classList.remove('hidden') })
+  }
+  $('#payRetry').addEventListener('click', () => startPay(backRef, $('#payRetry'), $('#payText')))
+  const check = async () => {
+    try { const r = await fetch(`/api/techpay?action=status&ref=${backRef}`); return Boolean((await r.json()).paid) } catch { return false }
+  }
+  ;(async () => {
+    if (await check()) return done(true)
+    if (params.get('payfail')) return failed()
+    const until = Date.now() + 120000
+    while (Date.now() < until) {
+      await new Promise(r => setTimeout(r, 4000))
+      if (await check()) return done(true)
+    }
+    $('#payIcon').innerHTML = '&#8987;'
+    $('#payTitle').innerHTML = 'Still <em class="italic">confirming.</em>'
+    $('#payText').textContent = "Payments can take a few minutes to come through. You'll get an email (if you gave one) and Izza will message you once it's confirmed."
+  })()
+}
 
 $('#form').addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -232,6 +319,11 @@ $('#form').addEventListener('submit', async (e) => {
     $('#doneRef').textContent = `Reference ${data.ref}`
     $('#doneChat').href = chatLink(payload.chatApp, `Hi Izza! I just requested a gift certificate on your website (ref ${data.ref}).`)
     $('#doneChat').textContent = `Message Izza on ${app}`
+    lastRef = data.ref
+    if (await payOnline()) {
+      $('#payBox').classList.remove('hidden')
+      $('#doneNext').textContent = `Pay now below, or Izza will message you on ${app} at ${payload.contact} to arrange payment. Either way she'll send you the certificate for ${payload.recipient}.`
+    }
     $('#formStep').classList.add('hidden'); $('#done').classList.remove('hidden')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch {
